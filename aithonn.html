@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI-Powered Wellness Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; background: #fdf6ec; padding: 20px; }
+  h1 { text-align: center; color: #f08080; }
+  form { display: flex; flex-direction: column; max-width: 500px; margin: auto; gap: 10px; }
+  input, select, textarea, button { padding: 8px; font-size: 14px; width: 100%; }
+  button { background: #f2a365; color: white; border: none; cursor: pointer; }
+  button:hover { background: #e88b4a; }
+  .charts { display: flex; justify-content: space-around; flex-wrap: wrap; margin-top: 30px; gap: 30px; }
+  canvas { background: #fff; border: 1px solid #ddd; padding: 10px; }
+</style>
+</head>
+<body>
+
+<h1>AI-Powered Wellness Dashboard</h1>
+
+<form id="logForm">
+  <label for="date">Date:</label>
+  <input type="date" id="date" required>
+
+  <label for="mood">Mood:</label>
+  <select id="mood" required>
+    <option value="">Select Mood</option>
+    <option value="Happy">Happy</option>
+    <option value="Neutral">Neutral</option>
+    <option value="Sad">Sad</option>
+  </select>
+
+  <label for="journal">Journal Entry (optional):</label>
+  <textarea id="journal" placeholder="Write about your day..."></textarea>
+
+  <label>Habits Completed:</label>
+  <input type="checkbox" id="sleep"> Sleep 7-8 hrs
+  <input type="checkbox" id="exercise"> Exercise
+  <input type="checkbox" id="meditation"> Meditation
+
+  <button type="submit">Add Entry</button>
+</form>
+
+<div class="charts">
+  <canvas id="moodChart" width="400" height="300"></canvas>
+  <canvas id="habitChart" width="400" height="300"></canvas>
+</div>
+
+<script>
+let logs = JSON.parse(localStorage.getItem("wellnessLogs")) || [];
+
+// Handle form submission
+document.getElementById("logForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const date = document.getElementById("date").value;
+  const mood = document.getElementById("mood").value;
+  const journal = document.getElementById("journal").value;
+  const habits = {
+    sleep: document.getElementById("sleep").checked,
+    exercise: document.getElementById("exercise").checked,
+    meditation: document.getElementById("meditation").checked
+  };
+
+  logs.push({ date, mood, journal, habits });
+  localStorage.setItem("wellnessLogs", JSON.stringify(logs));
+  renderCharts();
+  this.reset();
+});
+
+// Render charts
+function renderCharts(){
+  const dates = logs.map(log => log.date);
+  const moods = logs.map(log => log.mood === "Happy" ? 3 : log.mood === "Neutral" ? 2 : 1);
+  const sleep = logs.map(log => log.habits.sleep ? 1 : 0);
+  const exercise = logs.map(log => log.habits.exercise ? 1 : 0);
+  const meditation = logs.map(log => log.habits.meditation ? 1 : 0);
+
+  // Mood Chart
+  new Chart(document.getElementById('moodChart'), {
+    type: 'line',
+    data: {
+      labels: dates,
+      datasets: [{
+        label: 'Mood (1=Sad, 2=Neutral, 3=Happy)',
+        data: moods,
+        fill: false,
+        borderColor: '#f08080',
+        tension: 0.3
+      }]
+    }
+  });
+
+  // Habit Chart
+  new Chart(document.getElementById('habitChart'), {
+    type: 'bar',
+    data: {
+      labels: dates,
+      datasets: [
+        { label: 'Sleep', data: sleep, backgroundColor: '#8ecae6' },
+        { label: 'Exercise', data: exercise, backgroundColor: '#219ebc' },
+        { label: 'Meditation', data: meditation, backgroundColor: '#ffb703' }
+      ]
+    }
+  });
+}
+
+// Initial render
+renderCharts();
+</script>
+
+</body>
+</html>
